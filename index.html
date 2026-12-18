@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voltio · Predicción de consumo energético</title>
+  <link rel="icon" href="public/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="public/adwaita.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="public/styles.css">
+  <script src="public/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.4 7.1M3 5.5V11h5.5M12 7v5l3 2"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 1 1 11 3a7.2 7.2 0 0 0 9.9 10Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12.3 12.3 12 13 12 14m0 3v.1"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M13.5 2 4 14h7l-1 8 10-12h-7.5Z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4c1.4 6.2 2.6 7.4 8.5 8.8C12.6 14 11.4 15.3 10 21.5 8.6 15.3 7.4 14 1.5 12.8 7.4 11.4 8.6 10.2 10 4ZM19 2v6m-3-3h6"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v15q0 3 3 3h15M7 14l4-5 4 3 6-7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 16-5l2 3m0-5v5h-5m5 4a9 9 0 0 1-16 5l-2-3m0 5v-5h5"/></symbol>
+    <symbol id="workflow" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M5 16v-4h14v4m-7-8v4"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 4.6 16 4.6 16 0v-13M4 12c0 4.6 16 4.6 16 0"/></symbol>
+    <symbol id="cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9Z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  </svg>
+
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#resumen"><img src="public/logo.svg" width="36" height="36" alt="">Voltio</a>
+      <nav aria-label="Principal">
+        <a href="#resumen" id="home-link" aria-current="page"><svg><use href="#grid"/></svg>Resumen</a>
+        <a href="#historial" id="history-link"><svg><use href="#history"/></svg>Historial</a>
+      </nav>
+      <div class="actions">
+        <button id="open-help" aria-label="Ayuda"><svg><use href="#help"/></svg><span>Ayuda</span></button>
+        <button id="theme" class="icon" aria-label="Activar modo oscuro"><svg><use href="#moon"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="page-title">
+      <h1 id="title">Resumen energético</h1>
+      <span class="date"><svg><use href="#calendar"/></svg><time id="today"></time></span>
+    </div>
+    <noscript>Activa JavaScript para consultar el sistema y solicitar predicciones.</noscript>
+    <p id="storage-error" role="status" hidden></p>
+    <div id="summary">
+      <section class="hero" aria-labelledby="prediction-heading">
+        <h2 id="prediction-heading"><svg><use href="#bolt"/></svg>Consumo previsto</h2>
+        <div aria-live="polite">
+          <div class="value"><strong id="value">—</strong> kWh</div>
+          <p class="meta"><svg><use href="#clock"/></svg><span id="time">Intervalo de 15 minutos</span></p>
+        </div>
+        <div class="hero-actions">
+          <button id="predict" class="primary"><svg><use href="#spark"/></svg><span>Generar predicción</span></button>
+          <button class="detail" id="latest" hidden>Ver detalles <svg><use href="#arrow"/></svg></button>
+        </div>
+      </section>
+      <p role="alert" id="error" hidden></p>
+
+      <div class="panels">
+        <section class="card evolution">
+          <div class="card-title">
+            <h2>Evolución del consumo</h2>
+            <label class="picker">
+              <select id="range" aria-label="Periodo del gráfico">
+                <option value="24">Últimas 24 h</option>
+                <option value="168">Últimos 7 días</option>
+                <option value="720">Últimos 30 días</option>
+              </select>
+              <svg><use href="#down"/></svg>
+            </label>
+          </div>
+          <div id="chart-area">
+            <div class="empty" id="chart-empty">
+              <span class="empty-icon"><svg><use href="#chart"/></svg></span>
+              <h3 id="empty-title">Aún no hay predicciones</h3>
+              <p id="empty-description">Genera tu primera predicción para ver la evolución.</p>
+            </div>
+            <svg id="plot" role="img" aria-label="Predicciones en kWh" hidden></svg>
+          </div>
+        </section>
+
+        <section class="card services">
+          <div class="card-title">
+            <h2>Estado del sistema</h2>
+            <button class="icon" id="refresh" title="Actualizar estado" aria-label="Actualizar estado"><svg><use href="#refresh"/></svg></button>
+          </div>
+          <ul aria-live="polite">
+            <li><span class="tile"><svg><use href="#workflow"/></svg></span>Orquestador<span class="status" id="orchestrator">Comprobando</span></li>
+            <li><span class="tile"><svg><use href="#database"/></svg></span>Adquisición de datos<span class="status" id="acquisition">Comprobando</span></li>
+            <li><span class="tile"><svg><use href="#cpu"/></svg></span>Modelo de predicción<span class="status" id="prediction">Comprobando</span></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <section class="card records" id="records" hidden>
+      <div class="card-title">
+        <h2>Predicciones guardadas</h2>
+        <button id="export" class="secondary"><svg><use href="#download"/></svg>Exportar CSV</button>
+      </div>
+      <p>Se guardan las últimas 100 predicciones en este navegador.</p>
+      <div class="empty" id="no-records">
+        <span class="empty-icon"><svg><use href="#history"/></svg></span>
+        <h3>Tu historial está vacío</h3>
+        <a class="link" href="#resumen">Ir al resumen <svg><use href="#arrow"/></svg></a>
+      </div>
+      <table hidden>
+        <thead><tr><th>Fecha y hora</th><th>Consumo previsto</th><th>Detalles</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <form method="dialog"><button class="icon" aria-label="Cerrar"><svg><use href="#close"/></svg></button></form>
+    <h2 id="help-title">Cómo funciona Voltio</h2>
+    <h3>Generar una predicción</h3>
+    <p>El orquestador solicita a KUNNA las tres últimas mediciones de 15 minutos. El modelo ONNX usa esos datos y la fecha para estimar el consumo del intervalo actual en kWh.</p>
+    <h3>Consultar el historial</h3>
+    <p>El gráfico muestra las estimaciones por hora de ejecución. Si repites la consulta en el mismo intervalo, el resultado puede ser idéntico. En Historial puedes ver los identificadores y descargar los datos en CSV.</p>
+    <h3>Comprobar el sistema</h3>
+    <p>El panel consulta los servicios cada minuto y comprueba si el modelo está listo. Si falla una predicción, revisa también la conexión con KUNNA y MongoDB.</p>
+  </dialog>
+  <dialog id="details" aria-labelledby="details-title">
+    <form method="dialog"><button class="icon" aria-label="Cerrar"><svg><use href="#close"/></svg></button></form>
+    <h2 id="details-title">Detalles de la predicción</h2>
+    <dl>
+      <dt>Consumo previsto</dt><dd id="detail-value"></dd>
+      <dt>Fecha y hora de ejecución</dt><dd id="detail-time"></dd>
+      <dt>ID de predicción</dt><dd id="detail-prediction"></dd>
+      <dt>ID de muestra</dt><dd id="detail-sample"></dd>
+    </dl>
+  </dialog>
+</body>
+</html>
